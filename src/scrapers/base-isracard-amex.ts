@@ -2,7 +2,7 @@ import moment, { type Moment } from 'moment';
 import { type Page } from 'puppeteer';
 import { ALT_SHEKEL_CURRENCY, SHEKEL_CURRENCY, SHEKEL_CURRENCY_KEYWORD } from '../constants';
 import { ScraperProgressTypes } from '../definitions';
-import { interceptionPriorities, maskHeadlessUserAgent } from '../helpers/browser';
+import { interceptionPriorities, maskBrowserAutomation } from '../helpers/browser';
 import getAllMonthMoments from '../helpers/dates';
 import { getDebug } from '../helpers/debug';
 import { fetchGetWithinPage, fetchPostWithinPage } from '../helpers/fetch';
@@ -536,7 +536,11 @@ class IsracardAmexBaseScraper extends BaseScraperWithBrowser<ScraperSpecificCred
       }
     });
 
-    await maskHeadlessUserAgent(this.page);
+    await maskBrowserAutomation(this.page);
+
+    // The base scraper disables the page cache, but Isracard's bot protection answers 403 to the login
+    // page when the cache is disabled.
+    await this.page.setCacheEnabled(true);
 
     await this.navigateTo(`${this.baseUrl}/personalarea/Login`);
 
